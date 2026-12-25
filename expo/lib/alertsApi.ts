@@ -163,6 +163,17 @@ function detectCategory(merchant: string): string {
   return "Uncategorized";
 }
 
+function parseAlertDate(timestamp: number | string | undefined) {
+  const parsed = typeof timestamp === "number"
+    ? new Date(timestamp)
+    : typeof timestamp === "string" && /^\d+$/.test(timestamp)
+      ? new Date(Number(timestamp))
+      : timestamp
+        ? new Date(timestamp)
+        : new Date();
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+}
+
 export function simulateIngest(alerts: AlertInput[]): IngestResponse {
   const transactions: AlertTransaction[] = [];
   const skipReasons: Record<string, number> = {};
@@ -194,7 +205,7 @@ export function simulateIngest(alerts: AlertInput[]): IngestResponse {
     }
     const merchant = detectMerchant(alert);
     const text = `${alert.body} ${alert.sender ?? ""} ${alert.title ?? ""}`;
-    const date = new Date(Number(alert.timestamp ?? Date.now()));
+    const date = parseAlertDate(alert.timestamp);
     const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     const transaction: AlertTransaction = {
       externalId: alert.id ?? `demo-${Date.now()}-${index}`,

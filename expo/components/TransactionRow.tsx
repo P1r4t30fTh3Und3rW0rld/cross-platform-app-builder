@@ -11,7 +11,7 @@ const railSymbols = {
   UPI: "arrow.up.arrow.down.circle",
   Card: "creditcard",
   Bank: "building.columns",
-  Wallet: "wallet",
+  Wallet: "creditcard",
   Cash: "banknote",
   Unknown: "circle",
 } as const;

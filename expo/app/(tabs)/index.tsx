@@ -9,7 +9,7 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { TransactionRow } from "@/components/TransactionRow";
 import { usePulse } from "@/components/PulseProvider";
 import { usePulseContentPadding } from "@/components/usePulseContentPadding";
-import { type AlertTransaction } from "@/lib/alertsApi";
+import { type AlertTransaction, type Currency } from "@/lib/alertsApi";
 import { formatMoney, todayLabel } from "@/lib/format";
 import { netSaved, safeToSpendDaily, sixMonthTrend, sumIncome, sumSpending } from "@/lib/finance";
 import { symbolProps } from "@/lib/symbols";
@@ -36,8 +36,6 @@ export default function OverviewScreen() {
   const safeDaily = safeToSpendDaily(monthBudget, monthSpend, daysRemaining);
   const recent = transactions.filter((row) => row.currency === currency).slice(0, 8);
   const todayRows = transactions.filter((row) => row.date === today() && row.currency === currency);
-  const todayIncome = sumIncome(todayRows, currency);
-  const todaySpend = sumSpending(todayRows, currency);
 
   const header = (
     <View>
@@ -96,7 +94,6 @@ export default function OverviewScreen() {
         ) : null}
       />
       {pulse.hasExampleData ? <PulseText className="mb-2 text-[11px] text-muted-foreground">Sample activity</PulseText> : null}
-      {todayIncome + todaySpend >= 0 ? null : null}
     </View>
   );
 
@@ -144,7 +141,7 @@ function CaptureStat({ label, value, divided }: { label: string; value: number; 
   );
 }
 
-function CashFlowChart({ currency }: { currency: "INR" | "USD" | "EUR" | "GBP" }) {
+function CashFlowChart({ currency }: { currency: Currency }) {
   const colors = useThemeColors();
   const months = sixMonthTrend(currency);
   const maxAmount = Math.max(...months.flatMap((month) => [month.income, month.spending]), 1);
@@ -163,7 +160,7 @@ function CashFlowChart({ currency }: { currency: "INR" | "USD" | "EUR" | "GBP" }
   );
 }
 
-function BudgetPreview({ rows, currency, budgets }: { rows: AlertTransaction[]; currency: "INR" | "USD" | "EUR" | "GBP"; budgets: Record<string, number> }) {
+function BudgetPreview({ rows, currency, budgets }: { rows: AlertTransaction[]; currency: Currency; budgets: Record<string, number> }) {
   const colors = useThemeColors();
   const spentByCategory = rows.reduce<Record<string, number>>((summary, row) => {
     if (row.type === "expense" && !row.isSelfTransfer) summary[row.category] = (summary[row.category] ?? 0) + row.amount;

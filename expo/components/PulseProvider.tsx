@@ -162,15 +162,16 @@ export function PulseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const applyRuleToExisting = useCallback((rule: AutoRule) => {
-    let changed = 0;
+    const keyword = rule.keyword.toLowerCase().trim();
+    if (!keyword) return 0;
+    const changed = transactions.filter((row) => `${row.merchant} ${row.rawMerchant} ${row.bankOrApp}`.toLowerCase().includes(keyword)).length;
     setTransactions((current) => current.map((row) => {
       const source = `${row.merchant} ${row.rawMerchant} ${row.bankOrApp}`.toLowerCase();
-      if (!rule.keyword.trim() || !source.includes(rule.keyword.toLowerCase().trim())) return row;
-      changed += 1;
+      if (!source.includes(keyword)) return row;
       return applyRules(row, [rule]);
     }));
     return changed;
-  }, []);
+  }, [transactions]);
 
   const updateTransaction = useCallback((id: string, changes: Partial<AlertTransaction>) => {
     setTransactions((current) => current.map((row) => row.externalId === id ? { ...row, ...changes } : row));
